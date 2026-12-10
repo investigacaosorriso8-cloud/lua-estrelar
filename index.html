@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lua Estrelar — Comunidade Oficial</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { background-color: #08090D; color: #FFFFFF; font-family: system-ui, -apple-system, sans-serif; padding-bottom: 95px; }
+    .glass { background: rgba(18, 20, 29, 0.92); backdrop-filter: blur(12px); border: 1px solid #1F2332; }
+    .hud-search { border: 1.5px solid #E62E3D; box-shadow: 0 0 14px rgba(230, 46, 61, 0.25); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    .robo-float { animation: float 2.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-600 selection:text-white">
+
+  <header class="sticky top-0 z-40 glass px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-black via-zinc-900 to-zinc-700 border border-white/40 shadow-[0_0_12px_rgba(255,255,255,0.3)] flex items-center justify-center">
+        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+      </div>
+      <h1 class="font-black tracking-wider text-base text-white">LUA <span class="text-[#E62E3D]">ESTRELAR</span></h1>
+    </div>
+
+    <button onclick="animarRobo()" class="robo-float flex items-center gap-1.5 bg-[#151923] border border-red-500/40 px-2.5 py-1 rounded-full active:scale-90 transition">
+      <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+        <path d="M32 6C28 6 25 9 25 13C29 11 35 11 39 13C39 9 36 6 32 6Z" fill="#E62E3D"/>
+        <rect x="14" y="16" width="36" height="28" rx="12" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/>
+        <rect x="20" y="23" width="24" height="14" rx="7" fill="#0B0E14"/>
+        <circle cx="27" cy="30" r="2.8" fill="#E62E3D"/>
+        <circle cx="37" cy="30" r="2.8" fill="#E62E3D"/>
+        <rect x="22" y="46" width="20" height="10" rx="5" fill="#E2E8F0"/>
+      </svg>
+      <span id="robo-fala" class="text-[11px] text-gray-300 font-medium">Oi! 👋</span>
+    </button>
+  </header>
+
+  <main class="max-w-md mx-auto px-3 pt-3 space-y-4">
+
+    <section id="tab-inicio" class="space-y-4">
+      <div class="hud-search bg-[#12141D] px-3 py-2 flex items-center gap-2">
+        <span>🔎</span>
+        <input id="busca-feed" oninput="filtrarPosts()" type="text" placeholder="Buscar posts, #DragonBallZ, #DarkSouls..." class="bg-transparent text-sm w-full focus:outline-none text-white placeholder-gray-400" />
+      </div>
+
+      <div class="glass rounded-2xl p-3.5 border-l-4 border-l-[#E62E3D]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#E62E3D]">🌑 Comunidade Oficial</span>
+          <button onclick="toggleBanner()" id="btn-banner" class="text-xs text-gray-400 underline">Minimizar</button>
+        </div>
+        <p id="texto-boas-vindas" class="text-xs text-gray-200 leading-relaxed mt-2">
+          Bem-vindo à Comunidade Oficial do Lua Estrelar! Este espaço foi criado para informar sobre o aplicativo, tirar dúvidas, apresentar o criador, receber sugestões do que pode ser adicionado e reunir todos os assuntos da galera. Aqui você tem liberdade para postar e conversar à vontade dentro das nossas diretrizes — mas caso se sinta desconfortável com algo ou veja qualquer comportamento indevido, pode denunciar sem medo que o próprio ADM vai aparecer para analisar. Se acontecer algum erro ou problema no sistema, o ADM vai fazer de tudo para resolver; e caso não consiga solucionar na hora, ele vai buscar suporte técnico e trabalhar em uma atualização para corrigir o mais rápido possível. Valorizamos a ajuda mútua e o respeito acima de tudo. Projeto criado em 09/12/2026.
+        </p>
+        <div class="flex gap-2 mt-3">
+          <button onclick="mudarAba('regras')" class="flex-1 bg-[#1B1F2E] border border-white/10 py-1.5 rounded-xl text-xs font-semibold">📜 Regras</button>
+          <button onclick="mudarAba('criador')" class="flex-1 bg-[#1B1F2E] border border-white/10 py-1.5 rounded-xl text-xs font-semibold">👑 Criador</button>
+          <button onclick="abrirModalPost()" class="flex-1 bg-[#E62E3D] py-1.5 rounded-xl text-xs font-bold shadow-lg shadow-red-600/30">+ Novo Post</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="filtrarCanal('todos')" class="px-3 py-1.5 rounded-full bg-[#E62E3D] text-xs font-bold shrink-0">#todos</button>
+        <button onclick="filtrarCanal('#geral')" class="px-3 py-1.5 rounded-full glass text-xs shrink-0">#geral 💬</button>
+        <button onclick="filtrarCanal('#sugestões-app')" class="px-3 py-1.5 rounded-full glass text-xs shrink-0">#sugestões-app 💡</button>
+        <button onclick="filtrarCanal('#novidades')" class="px-3 py-1.5 rounded-full glass text-xs shrink-0">#novidades 📰</button>
+        <button onclick="filtrarCanal('#vídeos-da-galera')" class="px-3 py-1.5 rounded-full glass text-xs shrink-0">#vídeos-da-galera 🎬</button>
+        <button onclick="filtrarCanal('#ajuda')" class="px-3 py-1.5 rounded-full glass text-xs shrink-0">#ajuda 🆘</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+        <span class="text-gray-400 shrink-0">Em alta:</span>
+        <button onclick="buscarTag('#DragonBallZ')" class="px-2.5 py-1 rounded-lg bg-purple-600/20 border border-purple-500/40 text-purple-300 shrink-0">#DragonBallZ 🔥</button>
+        <button onclick="buscarTag('#DarkSouls')" class="px-2.5 py-1 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 shrink-0">#DarkSouls ⚔️</button>
+        <button onclick="buscarTag('#LuaEstrelar')" class="px-2.5 py-1 rounded-lg bg-red-600/20 border border-red-500/40 text-red-300 shrink-0">#LuaEstrelar 🌑</button>
+      </div>
+
+      <div id="lista-posts" class="space-y-3"></div>
+    </section>
+
+    <section id="tab-chat" class="hidden space-y-4">
+      <div class="hud-search bg-[#12141D] px-3 py-2 flex items-center gap-2">
+        <span>💬</span>
+        <input type="text" placeholder="Pesquisar amigos, grupos ou etiquetas..." class="bg-transparent text-sm w-full focus:outline-none text-white" />
+      </div>
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm">💬 Chat Livre & Grupos</h2>
+          <span class="text-[11px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">● Online</span>
+        </div>
+        <div id="mensagens-chat" class="h-64 overflow-y-auto space-y-2 p-2 bg-[#0B0E14] rounded-xl border border-white/5 text-xs">
+          <div class="bg-[#151923] p-2.5 rounded-xl"><span class="text-[#E62E3D] font-bold">👑 starrr_dm784user:</span> Salve galera! Bem-vindos ao chat oficial do Lua Estrelar.</div>
+          <div class="bg-[#151923] p-2.5 rounded-xl"><span class="text-blue-400 font-bold">CavaleiroNegro:</span> Ficou insano esse tema escuro! Alguém jogando Dark Souls hoje?</div>
+        </div>
+        <div class="flex gap-2">
+          <input id="input-chat" type="text" placeholder="Digite sua mensagem ou /regras..." class="flex-1 bg-[#151923] border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none" />
+          <button onclick="enviarChat()" class="bg-[#E62E3D] px-4 py-2 rounded-xl text-xs font-bold">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-regras" class="hidden space-y-3">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 class="font-bold text-base text-[#E62E3D]">📜 Regras Oficiais — Lua Estrelar</h2>
+        <div class="space-y-2 text-xs text-gray-200 leading-relaxed">
+          <p class="p-2.5 bg-[#0B0E14] rounded-xl"><strong>1. Respeito Mútuo:</strong> Não toleramos ofensas graves, preconceito ou perseguição.</p>
+          <p class="p-2.5 bg-[#0B0E14] rounded-xl"><strong>2. Zero Conteúdo Sexual ou Ilegal:</strong> Proibido qualquer conteúdo +18, links maliciosos ou tentativas de invasão/roubo de dados.</p>
+          <p class="p-2.5 bg-[#0B0E14] rounded-xl"><strong>3. Sem Flood / Spam:</strong> Evite repetir mensagens ou travar o privado de outros membros.</p>
+          <p class="p-2.5 bg-[#0B0E14] rounded-xl"><strong>4. Denúncias Seguras:</strong> Viu algo errado? Use a aba Denunciar que o ADM analisa pessoalmente.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-denunciar" class="hidden space-y-3">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 class="font-bold text-base text-[#E62E3D]">🚨 Central de Denúncias (Direto ao ADM)</h2>
+        <input id="den-seu-nick" type="text" placeholder="Seu Nick (opcional)" class="w-full bg-[#0B0E14] border border-white/10 rounded-xl p-2.5 text-xs" />
+        <input id="den-alvo" type="text" placeholder="Nick do Usuário Denunciado *" class="w-full bg-[#0B0E14] border border-white/10 rounded-xl p-2.5 text-xs" />
+        <select id="den-cat" class="w-full bg-[#0B0E14] border border-white/10 rounded-xl p-2.5 text-xs text-gray-200">
+          <option value="Flood de Privado">Flood de Privado</option>
+          <option value="Invasão">Invasão</option>
+          <option value="Hackeamento">Hackeamento</option>
+          <option value="Roubo de Dados">Roubo de Dados</option>
+          <option value="Conteúdo Sexual">Conteúdo Sexual</option>
+          <option value="Outro">Outro</option>
+        </select>
+        <textarea id="den-desc" rows="3" placeholder="Descreva detalhadamente o ocorrido *" class="w-full bg-[#0B0E14] border border-white/10 rounded-xl p-2.5 text-xs"></textarea>
+Use o código com cuidado.
+🚨 Enviar Denúncia ao ADM
+👑
+
+Starrr (@starrr_dm784user)
+Criador & Fundador • 09/12/2026
+Criador dedicado a construir uma comunidade livre, segura e feita junto com vocês. Qualquer dúvida, sugestão ou erro no app, pode me chamar no Discord ou mandar e-mail!
+Discord Oficial do Criador:
+starrr_dm784user
+Copiar 📋
+
+📧 Enviar E-mail: Investicaosorriso8@gmail.com
+✅ Verificação de Idade (100% Opcional)
+Não verificado
+Quem preferir não fazer continua usando todo o site sem restrições. Ao verificar, você ganha o selo +100 pontos de destaque!
+Concluir Verificação (+100 pts)
+✨ Criar Nova Publicação
+✕
+
+
+#geral 💬
+#sugestões-app 💡
+#novidades 📰
+#vídeos-da-galera 🎬
+#ajuda 🆘
+
+📷 Tirar Foto / Gravar Vídeo / Galeria
+Publicar Agora 🚀
+
+🏠Início
+💬Chat
+📜Regras
+🚨Denunciar
+👑Criador/Perfil
+let posts = [
+{ id: 1, autor: "starrr_dm784user", selo: "👑 ADM", canal: "#novidades", texto: "Sejam bem-vindos ao Lua Estrelar! Postem seus clipes, ideias e dúvidas aqui na comunidade. #LuaEstrelar #Novidades", likes: 42 },
+{ id: 2, autor: "GokuInstinto", selo: "✅ Verificado", canal: "#vídeos-da-galera", texto: "Acabei de zerar a saga no modo difícil! Quem mais curte #DragonBallZ aqui?", likes: 19 },
+{ id: 3, autor: "AshenOne", selo: "⚔️ Membro", canal: "#geral", texto: "Dica para quem está sofrendo no chefe final de #DarkSouls: usem escudo leve e rolem para a esquerda!", likes: 27 }
+];
+let canalAtual = "todos";
+function renderPosts(filtroTexto = "") {
+const container = document.getElementById("lista-posts");
+container.innerHTML = "";
+posts
+.filter(p => (canalAtual === "todos" || p.canal === canalAtual) && (p.texto.toLowerCase().includes(filtroTexto.toLowerCase()) || p.autor.toLowerCase().includes(filtroTexto.toLowerCase())))
+.forEach(p => {
+container.innerHTML += `
+
+
+
+${p.autor[0].toUpperCase()}
+\({p.autor} <span class="text-[10px] text-red-400">\){p.selo}
+${p.canal}
+🚨 Denunciar
+${p.texto}
+${p.midia ? <img src="${p.midia}" class="w-full rounded-xl max-h-60 object-cover border border-white/10" /> : ""}
+
+❤️ ${p.likes}
+💬 Comentar
+
+`;
+});
+}
+function mudarAba(aba) {
+["inicio", "chat", "regras", "denunciar", "criador"].forEach(id => {
+document.getElementById("tab-" + id).classList.add("hidden");
+});
+document.getElementById("tab-" + aba).classList.remove("hidden");
+animarRobo();
+}
+function animarRobo() {
+const falas = ["Bip-bop! ✨", "Tudo certo! 🚀", "Tô de olho! 👀", "Lua Estrelar! 🌑"];
+document.getElementById("robo-fala").innerText = falas[Math.floor(Math.random() * falas.length)];
+}
+function toggleBanner() {
+const txt = document.getElementById("texto-boas-vindas");
+const btn = document.getElementById("btn-banner");
+txt.classList.toggle("hidden");
+btn.innerText = txt.classList.contains("hidden") ? "Expandir" : "Minimizar";
+}
+function filtrarCanal(c) { canalAtual = c; renderPosts(); }
+function filtrarPosts() { renderPosts(document.getElementById("busca-feed").value); }
+function buscarTag(tag) { document.getElementById("busca-feed").value = tag; filtrarPosts(); }
+function curtir(id) { const p = posts.find(x => x.id === id); if (p) { p.likes++; renderPosts(); } }
+function abrirModalPost() { document.getElementById("modal-post").classList.remove("hidden"); }
+function fecharModalPost() { document.getElementById("modal-post").classList.add("hidden"); }
+function publicarPost() {
+const texto = document.getElementById("post-texto").value.trim();
+const canal = document.getElementById("post-canal").value;
+const fileInput = document.getElementById("post-midia");
+if (!texto && !fileInput.files[0]) return alert("Escreva algo ou escolha uma foto/vídeo!");
+const midiaUrl = fileInput.files[0] ? URL.createObjectURL(fileInput.files[0]) : null;
+posts.unshift({ id: Date.now(), autor: "Você", selo: "🌟 Membro", canal, texto, midia: midiaUrl, likes: 1 });
+document.getElementById("post-texto").value = "";
+fecharModalPost();
+renderPosts();
+}
+function enviarChat() {
+const inp = document.getElementById("input-chat");
+const box = document.getElementById("mensagens-chat");
+if (!inp.value.trim()) return;
+if (inp.value.trim() === "/regras") {
+box.innerHTML += <div class="bg-red-950/60 border border-red-500/40 p-2.5 rounded-xl text-red-200">📜 <strong>Regras Rápidas:</strong> Respeito acima de tudo, sem spam e sem conteúdo +18!</div>;
+} else {
+box.innerHTML += <div class="bg-[#151923] p-2.5 rounded-xl"><span class="text-purple-400 font-bold">Você:</span> ${inp.value}</div>;
+}
+inp.value = "";
+box.scrollTop = box.scrollHeight;
+}
+function denunciarAutor(nick) {
+mudarAba("denunciar");
+document.getElementById("den-alvo").value = nick;
+}
+function enviarDenuncia() {
+const alvo = document.getElementById("den-alvo").value.trim();
+const cat = document.getElementById("den-cat").value;
+const desc = document.getElementById("den-desc").value.trim();
+if (!alvo || !desc) return alert("Preencha o nick denunciado e a descrição!");
+const assunto = encodeURIComponent(Denúncia Lua Estrelar [${cat}] - ${alvo});
+const corpo = encodeURIComponent(Usuário Denunciado: ${alvo}\nCategoria: ${cat}\nDescrição: ${desc});
+window.location.href = mailto:Investicaosorriso8@https://gmail.com{assunto}&body=${corpo};
+}
+function copiarDiscord() {
+navigator.clipboard.writeText("starrr_dm784user");
+alert("Nick do Discord copiado: starrr_dm784user");
+}
+function verificarIdade() {
+document.getElementById("badge-idade").innerHTML = <span class="text-green-400 font-bold">✅ Idade Verificada (+100 pts)</span>;
+alert("Parabéns! Você ganhou o selo Idade Verificada e +100 pontos de destaque!");
+}
+renderPosts();
